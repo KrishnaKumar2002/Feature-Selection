@@ -242,5 +242,3 @@ Recommended flow for the APS dataset:
 
 ## License
 
-Add the license that fits your distribution model before shipping.
-
