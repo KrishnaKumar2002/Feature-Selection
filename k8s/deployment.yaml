@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: feature-selection
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: feature-selection
+  template:
+    metadata:
+      labels:
+        app: feature-selection
+    spec:
+      containers:
+        - name: feature-selection
+          image: feature-selection-service:latest
+          ports:
+            - containerPort: 8000
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 20
+

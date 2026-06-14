@@ -1,0 +1,25 @@
+openapi: 3.1.0
+info:
+  title: Feature Selection Service
+  version: 0.1.0
+paths:
+  /healthz:
+    get:
+      responses:
+        "200":
+          description: Service health
+  /readyz:
+    get:
+      responses:
+        "200":
+          description: Service readiness
+  /v1/feature-selection:
+    post:
+      requestBody:
+        required: true
+      responses:
+        "200":
+          description: Feature ranking result
+        "400":
+          description: Invalid request
+

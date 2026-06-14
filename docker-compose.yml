@@ -1,0 +1,15 @@
+services:
+  feature-selection:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      APP_NAME: Feature Selection Service
+      APP_VERSION: 0.1.0
+      ENVIRONMENT: local
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz').read()"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+

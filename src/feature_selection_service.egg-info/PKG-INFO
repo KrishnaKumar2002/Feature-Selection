@@ -1,0 +1,148 @@
+Metadata-Version: 2.4
+Name: feature-selection-service
+Version: 0.1.0
+Summary: Production-ready feature selection service for industrial data
+Requires-Python: >=3.11
+Description-Content-Type: text/markdown
+Requires-Dist: fastapi<1.0,>=0.115
+Requires-Dist: uvicorn[standard]<1.0,>=0.30
+Requires-Dist: pydantic<3.0,>=2.8
+Requires-Dist: pydantic-settings<3.0,>=2.3
+Requires-Dist: numpy<3.0,>=1.26
+Requires-Dist: pandas<3.0,>=2.2
+Requires-Dist: scikit-learn<2.0,>=1.5
+Requires-Dist: joblib<2.0,>=1.4
+Requires-Dist: pyyaml<7.0,>=6.0
+Provides-Extra: dev
+Requires-Dist: pytest<9.0,>=8.2; extra == "dev"
+Requires-Dist: httpx<1.0,>=0.27; extra == "dev"
+
+# Feature Selection Service
+
+Production-oriented feature selection for industrial and realtime data pipelines.
+
+This project is built to feel like something you can actually put behind an API gateway:
+
+- A FastAPI service with health and readiness probes
+- Multiple selection strategies from established techniques
+- An ensemble mode that blends several selectors for robust ranking
+- Container, Compose, and Kubernetes manifests
+- Pytest coverage for API and selection behavior
+- A clean OpenAPI definition for integration work
+
+## What it does
+
+Given a dataset and a target column, the service ranks input features using one of these strategies:
+
+- `ensemble`
+- `mrmr`
+- `lasso`
+- `tree`
+- `variance`
+- `mutual_info`
+
+The `ensemble` mode blends normalized scores from multiple methods so the result is less brittle than any single heuristic.
+
+## Why this design
+
+Industrial feature selection tends to break down in three places:
+
+- data type inconsistency
+- model-specific bias
+- deployment drift between notebook code and production code
+
+This repository keeps the pipeline simple and explicit:
+
+1. Data arrives as JSON records.
+2. The service converts records into a frame.
+3. Categorical values are encoded, numeric values are coerced, and missing values are handled.
+4. Several feature selection methods run in parallel conceptually.
+5. Scores are normalized and ranked.
+6. The API returns ranked features plus diagnostics.
+
+## Project layout
+
+- `src/feature_selection_service/api/app.py` - FastAPI application and routes
+- `src/feature_selection_service/services/selection.py` - selection algorithms and ensemble logic
+- `src/feature_selection_service/schemas/requests.py` - request and response models
+- `tests/` - API and selector tests
+- `Dockerfile` - container build
+- `docker-compose.yml` - local compose runtime
+- `k8s/` - deployment and service manifests
+- `openapi.yaml` - API contract
+
+## Run locally
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -e .[dev]
+uvicorn feature_selection_service.api.app:app --reload
+```
+
+Open:
+
+- `http://127.0.0.1:8000/healthz`
+- `http://127.0.0.1:8000/docs`
+
+## Example request
+
+```bash
+curl -X POST http://127.0.0.1:8000/v1/feature-selection \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "target": "failure",
+    "strategy": "ensemble",
+    "top_k": 5,
+    "data": [
+      {"pressure": 1.0, "temperature": 10, "vibration": 0.1, "failure": 0},
+      {"pressure": 2.0, "temperature": 12, "vibration": 0.2, "failure": 0},
+      {"pressure": 3.0, "temperature": 14, "vibration": 0.3, "failure": 1}
+    ]
+  }'
+```
+
+## Docker
+
+```bash
+docker build -t feature-selection-service .
+docker run -p 8000:8000 feature-selection-service
+```
+
+## Docker Compose
+
+```bash
+docker compose up --build
+```
+
+## Kubernetes
+
+Apply the manifests:
+
+```bash
+kubectl apply -f k8s/deployment.yaml
+kubectl apply -f k8s/service.yaml
+```
+
+## Testing
+
+```bash
+pytest
+```
+
+## Notes on production hardening
+
+This baseline is intentionally practical, but real industrial deployments usually add:
+
+- schema validation per source system
+- feature store integration
+- persistent model/artifact versioning
+- drift monitoring
+- audit logging
+- async batch jobs for large datasets
+- authn/authz at the edge
+
+## License
+
+Add the license that fits your distribution model before shipping.
+

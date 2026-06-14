@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: feature-selection
+spec:
+  selector:
+    app: feature-selection
+  ports:
+    - port: 80
+      targetPort: 8000
+  type: ClusterIP
+

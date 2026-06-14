@@ -1,0 +1,16 @@
+README.md
+pyproject.toml
+src/feature_selection_service/__init__.py
+src/feature_selection_service/main.py
+src/feature_selection_service.egg-info/PKG-INFO
+src/feature_selection_service.egg-info/SOURCES.txt
+src/feature_selection_service.egg-info/dependency_links.txt
+src/feature_selection_service.egg-info/requires.txt
+src/feature_selection_service.egg-info/top_level.txt
+src/feature_selection_service/api/app.py
+src/feature_selection_service/core/config.py
+src/feature_selection_service/schemas/requests.py
+src/feature_selection_service/services/selection.py
+src/feature_selection_service/utils/dataframe.py
+tests/test_api.py
+tests/test_selection.py
